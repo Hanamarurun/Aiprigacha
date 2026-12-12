@@ -1,0 +1,2626 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>✨ アイプリ風 キャラデザガチャ（スプレッドシート自動連携版）</title>
+<style>
+  :root {
+    --bg-top: #ffeaf4;
+    --bg-bottom: #f3efff;
+    --card: #ffffff;
+    --primary: #ff4f9a;
+    --primary-dark: #d63378;
+    --secondary: #7c5cff;
+    --accent: #00a8cc;
+    --text: #2d2336;
+    --subtext: #70637d;
+    --border: #f0d7e6;
+    --lock-bg: #fff2d9;
+    --lock-border: #ffb84d;
+    --lock-text: #b36800;
+    --shadow: 0 4px 14px rgba(255, 79, 154, 0.12);
+    --radius: 16px;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+    background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 56px;
+  }
+
+  header {
+    background: linear-gradient(135deg, #ff5ca8 0%, #9b6bff 100%);
+    color: #fff;
+    padding: 16px 14px 18px;
+    text-align: center;
+    box-shadow: 0 4px 16px rgba(155, 107, 255, 0.25);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+
+  header h1 {
+    margin: 0;
+    font-size: 1.2rem;
+    letter-spacing: 0.04em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  header p {
+    margin: 4px 0 0;
+    font-size: 0.76rem;
+    opacity: 0.94;
+  }
+
+  .sync-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .sync-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(4px);
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .sync-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ffe066;
+    display: inline-block;
+  }
+
+  .sync-dot.active {
+    background: #69f0ae;
+    box-shadow: 0 0 6px #69f0ae;
+  }
+
+  .sync-dot.error {
+    background: #ff6b6b;
+  }
+
+  .sync-mini-btn {
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .sync-mini-btn:active {
+    background: rgba(255, 255, 255, 0.32);
+  }
+
+  .container {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 14px;
+  }
+
+  /* メインボタン */
+  .main-actions {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .btn-gacha {
+    flex: 1;
+    background: linear-gradient(135deg, #ff4093 0%, #ff77b7 100%);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 15px 20px;
+    font-size: 1.08rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(255, 64, 147, 0.35);
+    transition: transform 0.1s ease, box-shadow 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .btn-gacha:active {
+    transform: scale(0.97);
+    box-shadow: 0 3px 10px rgba(255, 64, 147, 0.3);
+  }
+
+  .btn-sub {
+    background: #fff;
+    color: var(--subtext);
+    border: 1.5px solid var(--border);
+    border-radius: 999px;
+    padding: 0 14px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .btn-sub:active {
+    background: #fdf2f8;
+  }
+
+  /* ツールバー */
+  .toolbar {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  @media (min-width: 520px) {
+    .toolbar {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  .tool-chip {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 9px 8px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+  }
+
+  .tool-chip.sheets-btn {
+    border-color: #bfe8d3;
+    background: #f2fbf6;
+    color: #166534;
+  }
+
+  .tool-chip:active {
+    opacity: 0.85;
+  }
+
+  /* フィルタトグルパネル */
+  .filter-panel {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 11px 14px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .toggle-desc {
+    display: block;
+    font-size: 0.69rem;
+    font-weight: 500;
+    color: var(--subtext);
+    margin-top: 1px;
+  }
+
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 46px;
+    height: 26px;
+    flex-shrink: 0;
+  }
+
+  .switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background-color: #dcd3e6;
+    transition: 0.25s;
+    border-radius: 999px;
+  }
+
+  .slider:before {
+    position: absolute;
+    content: "";
+    height: 20px;
+    width: 20px;
+    left: 3px;
+    bottom: 3px;
+    background-color: #fff;
+    transition: 0.25s;
+    border-radius: 50%;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  }
+
+  .switch input:checked + .slider {
+    background-color: var(--primary);
+  }
+
+  .switch input:checked + .slider:before {
+    transform: translateX(20px);
+  }
+
+  /* カードグリッド */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  @media (min-width: 520px) {
+    .grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .card.wide {
+      grid-column: span 2;
+    }
+  }
+
+  .card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    box-shadow: var(--shadow);
+    transition: border-color 0.2s, background-color 0.2s, transform 0.15s;
+    position: relative;
+  }
+
+  .card.locked {
+    background: var(--lock-bg);
+    border-color: var(--lock-border);
+  }
+
+  .card.muted-card {
+    background: #faf8fc;
+    border-style: dashed;
+  }
+
+  .card.pop {
+    animation: popCard 0.28s ease;
+  }
+
+  @keyframes popCard {
+    0% { transform: scale(0.98); }
+    50% { transform: scale(1.015); }
+    100% { transform: scale(1); }
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    gap: 6px;
+  }
+
+  .cat-label-wrap {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  .cat-label {
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: var(--primary-dark);
+    background: #ffe8f2;
+    padding: 3px 9px;
+    border-radius: 999px;
+    letter-spacing: 0.02em;
+  }
+
+  .source-pill {
+    font-size: 0.64rem;
+    font-weight: 700;
+    color: #166534;
+    background: #dcfce7;
+    padding: 2px 6px;
+    border-radius: 999px;
+  }
+
+  .card.locked .cat-label {
+    background: #ffe0a3;
+    color: var(--lock-text);
+  }
+
+  .lock-btn {
+    border: 1.5px solid #e6d8eb;
+    background: #faf7fc;
+    color: var(--subtext);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .card.locked .lock-btn {
+    background: #ff9f1c;
+    border-color: #ff9f1c;
+    color: #fff;
+  }
+
+  .item-value {
+    font-size: 1.02rem;
+    font-weight: 800;
+    line-height: 1.38;
+    word-break: break-word;
+  }
+
+  .item-sub {
+    font-size: 0.74rem;
+    color: var(--subtext);
+    margin-top: 3px;
+  }
+
+  /* カラーバー＆スウォッチ（イラスト不使用） */
+  .palette-bar {
+    height: 14px;
+    border-radius: 8px;
+    margin-top: 8px;
+    border: 1px solid rgba(0, 0, 0, 0.14);
+    width: 100%;
+  }
+
+  .swatch-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .swatch-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #f8f5fa;
+    border: 1px solid #e6dcec;
+    border-radius: 8px;
+    padding: 3px 7px;
+    font-size: 0.72rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    color: #3e324a;
+    cursor: pointer;
+  }
+
+  .swatch-tag:active {
+    background: #ece3f5;
+  }
+
+  .swatch-box {
+    width: 13px;
+    height: 13px;
+    border-radius: 4px;
+    border: 1px solid rgba(0, 0, 0, 0.22);
+    flex-shrink: 0;
+  }
+
+  /* オプション項目（ブランド・ブレス/ジュエル） */
+  .option-section {
+    margin-top: 16px;
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    box-shadow: var(--shadow);
+  }
+
+  .option-title {
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--secondary);
+    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .opt-box {
+    border: 1.5px solid #ede5f5;
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    background: #fcfaff;
+  }
+
+  .opt-box:last-child {
+    margin-bottom: 0;
+  }
+
+  .opt-box.locked {
+    background: var(--lock-bg);
+    border-color: var(--lock-border);
+  }
+
+  .opt-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .opt-name {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .mode-tabs {
+    display: inline-flex;
+    background: #eee8f7;
+    border-radius: 999px;
+    padding: 2px;
+  }
+
+  .mode-tab {
+    border: none;
+    background: transparent;
+    padding: 4px 9px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    border-radius: 999px;
+    color: var(--subtext);
+    cursor: pointer;
+  }
+
+  .mode-tab.active {
+    background: var(--secondary);
+    color: #fff;
+  }
+
+  .opt-select {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1.5px solid #d9cceb;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--text);
+    background: #fff;
+  }
+
+  .opt-excluded {
+    font-size: 0.8rem;
+    color: #9e92ab;
+    font-style: italic;
+  }
+
+  /* 保存レシピ一覧 */
+  .saved-section {
+    margin-top: 16px;
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    box-shadow: var(--shadow);
+  }
+
+  .saved-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .saved-header h2 {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--text);
+  }
+
+  .saved-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .saved-item {
+    border: 1.5px solid #f0e4f5;
+    border-radius: 12px;
+    padding: 10px 12px;
+    background: #fffafd;
+  }
+
+  .saved-item-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  .saved-title {
+    font-weight: 800;
+    font-size: 0.86rem;
+    color: var(--primary-dark);
+  }
+
+  .saved-summary {
+    font-size: 0.75rem;
+    color: var(--subtext);
+    line-height: 1.45;
+  }
+
+  .saved-btns {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .mini-btn {
+    border: 1px solid #dfd2ea;
+    background: #fff;
+    color: var(--text);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .mini-btn.del {
+    color: #d9304f;
+    border-color: #f5c6cf;
+  }
+
+  /* 公式サイトリンクフッター */
+  .official-links {
+    margin-top: 18px;
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    box-shadow: var(--shadow);
+    font-size: 0.8rem;
+  }
+
+  .official-links h3 {
+    margin: 0 0 8px;
+    font-size: 0.85rem;
+    color: var(--primary-dark);
+  }
+
+  .official-links ul {
+    margin: 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .official-links a {
+    color: var(--secondary);
+    word-break: break-all;
+    text-decoration: underline;
+    font-weight: 600;
+  }
+
+  /* モーダル */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(30, 20, 40, 0.58);
+    z-index: 50;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal {
+    background: #fff;
+    width: 100%;
+    max-width: 600px;
+    max-height: 88vh;
+    border-radius: 18px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+  }
+
+  .modal-head {
+    padding: 13px 16px;
+    background: #fdf2f8;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-head.sheets-head {
+    background: #ecfdf5;
+    border-bottom-color: #bbf7d0;
+  }
+
+  .modal-head h3 {
+    margin: 0;
+    font-size: 0.94rem;
+  }
+
+  .modal-body {
+    padding: 14px 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .sheet-guide {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 0.76rem;
+    line-height: 1.55;
+    color: #14532d;
+  }
+
+  .sheet-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    border-bottom: 1px dashed #e5e7eb;
+    padding-bottom: 10px;
+  }
+
+  .sheet-field:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .sheet-field-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .sheet-field label {
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #166534;
+  }
+
+  .sheet-status-tag {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #f3f4f6;
+    color: #4b5563;
+  }
+
+  .sheet-status-tag.ok {
+    background: #dcfce7;
+    color: #166534;
+  }
+
+  .sheet-status-tag.err {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+
+  .sheet-input {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 9px;
+    font-size: 0.78rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  .sheet-input:focus {
+    outline: none;
+    border-color: #16a34a;
+  }
+
+  .edit-group label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    margin-bottom: 4px;
+    color: var(--primary-dark);
+  }
+
+  .edit-group textarea {
+    width: 100%;
+    min-height: 82px;
+    border: 1.5px solid #dfd2ea;
+    border-radius: 10px;
+    padding: 8px;
+    font-size: 0.82rem;
+    font-family: inherit;
+    resize: vertical;
+  }
+
+  .modal-foot {
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    background: #faf8fc;
+    flex-wrap: wrap;
+  }
+
+  /* トースト通知 */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(45, 35, 54, 0.94);
+    color: #fff;
+    padding: 9px 18px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 100;
+    max-width: 90vw;
+    text-align: center;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>✨ アイプリ風 キャラデザガチャ</h1>
+  <p>カラーコード＆全パーツ収録・Googleスプレッドシート自動連携版</p>
+  <div class="sync-bar">
+    <span class="sync-badge" id="syncBadge">
+      <span class="sync-dot" id="syncDot"></span>
+      <span id="syncText">内蔵マスターデータ使用中</span>
+    </span>
+    <button type="button" class="sync-mini-btn" id="btnQuickSync">🔄 今すぐ同期</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="main-actions">
+    <button type="button" class="btn-gacha" id="btnRoll">🎲 ガチャを引く！</button>
+    <button type="button" class="btn-sub" id="btnUnlockAll">🔓 全解除</button>
+  </div>
+
+  <div class="toolbar">
+    <button type="button" class="tool-chip sheets-btn" id="btnOpenSheets">📊 シート連携</button>
+    <button type="button" class="tool-chip" id="btnSaveRecipe">💖 レシピ保存</button>
+    <button type="button" class="tool-chip" id="btnCopyText">📋 結果コピー</button>
+    <button type="button" class="tool-chip" id="btnOpenEdit">⚙️ パーツ編集</button>
+  </div>
+
+  <!-- フィルタ設定トグル -->
+  <div class="filter-panel">
+    <div class="toggle-row">
+      <div>
+        <span>🎨 メッシュタイプに「なし」を含める</span>
+        <span class="toggle-desc">OFFにすると必ずメッシュ（ほそメッシュ / グラデ / インナーカラー等）が付きます</span>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="chkIncludeNoMesh" checked>
+        <span class="slider"></span>
+      </label>
+    </div>
+    <div class="toggle-row">
+      <div>
+        <span>🌟 他コンテンツ元のアイカラーを含める</span>
+        <span class="toggle-desc">みゃむ・まつり・ミク・プリパラ・プリ☆チャン等のコラボ系アイカラー（18種）</span>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="chkIncludeCrossoverEye" checked>
+        <span class="slider"></span>
+      </label>
+    </div>
+  </div>
+
+  <!-- メイン10項目グリッド -->
+  <div class="grid" id="mainGrid"></div>
+
+  <!-- 選択式2項目（ガチャ or 自分で選ぶ or 除外） -->
+  <div class="option-section">
+    <div class="option-title">🎀 選択式コーデ要素（ガチャ / 自分で選ぶ / 除外）</div>
+    <div id="optionContainer"></div>
+  </div>
+
+  <!-- 保存済みレシピ -->
+  <div class="saved-section">
+    <div class="saved-header">
+      <h2>📚 保存した神引きレシピ（<span id="savedCount">0</span>件）</h2>
+    </div>
+    <div class="saved-list" id="savedList"></div>
+  </div>
+
+  <!-- 公式サイトリンク -->
+  <div class="official-links">
+    <h3>🔗 公式サイトでパーツを確認する</h3>
+    <ul>
+      <li><a href="https://aipri.jp/verse/parts/index2.html" target="_blank" rel="noopener noreferrer">https://aipri.jp/verse/parts/index2.html</a></li>
+      <li><a href="https://aipri.jp/verse/parts/" target="_blank" rel="noopener noreferrer">https://aipri.jp/verse/parts/</a></li>
+    </ul>
+  </div>
+</div>
+
+<!-- Googleスプレッドシート連携モーダル -->
+<div class="modal-backdrop" id="sheetsModal">
+  <div class="modal">
+    <div class="modal-head sheets-head">
+      <h3>📊 Googleスプレッドシート自動連携設定</h3>
+      <button type="button" class="mini-btn" id="btnCloseSheets">✕ 閉じる</button>
+    </div>
+    <div class="modal-body">
+      <div class="sheet-guide">
+        <strong>✨ 連携のしかた（更新したいシートだけでOK！）</strong><br>
+        1. Googleスプレッドシートで <strong>「ファイル」→「共有」→「ウェブに公開」</strong> を開きます。<br>
+        2. 公開したいタブ（例：「まえがみ」）を選び、形式を <strong>「カンマ区切り値（.csv）」</strong> にして公開します。<br>
+        3. 表示されたURLを下の対応する欄に貼り付けて <strong>「保存して同期する」</strong> を押すと、以降はスプレッドシートを書き換えるだけで自動反映されます！<br>
+        ※スプレッドシート側の「ステータス」列を <strong>除外</strong> にするとガチャ対象から外れます。
+      </div>
+      <div id="sheetsFieldsContainer"></div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="mini-btn del" id="btnClearSheets">URLをすべてクリア</button>
+      <button type="button" class="btn-gacha" style="padding:9px 18px;font-size:0.84rem;flex:0;background:linear-gradient(135deg,#16a34a,#22c55e);box-shadow:0 4px 12px rgba(22,163,74,0.3);" id="btnSaveSheets">保存して同期する</button>
+    </div>
+  </div>
+</div>
+
+<!-- カスタム編集モーダル -->
+<div class="modal-backdrop" id="editModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>⚙️ パーツ・選択肢カスタム編集（1行1項目）</h3>
+      <button type="button" class="mini-btn" id="btnCloseEdit">✕ 閉じる</button>
+    </div>
+    <div class="modal-body" id="editModalBody"></div>
+    <div class="modal-foot">
+      <button type="button" class="mini-btn del" id="btnResetDefault">初期データに戻す</button>
+      <button type="button" class="btn-gacha" style="padding:9px 18px;font-size:0.84rem;flex:0;" id="btnSaveEdit">保存して反映</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">コピーしました！</div>
+
+<script>
+// ==================== 安全なストレージラッパー ====================
+const memoryStorage = {};
+const safeStorage = {
+  getItem(key) {
+    try {
+      return window.localStorage.getItem(key);
+    } catch (e) {
+      return Object.prototype.hasOwnProperty.call(memoryStorage, key) ? memoryStorage[key] : null;
+    }
+  },
+  setItem(key, val) {
+    try {
+      window.localStorage.setItem(key, val);
+    } catch (e) {
+      memoryStorage[key] = String(val);
+    }
+  },
+  removeItem(key) {
+    try {
+      window.localStorage.removeItem(key);
+    } catch (e) {
+      delete memoryStorage[key];
+    }
+  }
+};
+
+// ==================== マスターデータ（内蔵デフォルト） ====================
+
+const DEFAULT_TEXT_LISTS = {
+  face: [
+    "おとめ", "げんき", "ほんわか", "ひたむき",
+    "ハツラツ", "ビューティー", "ロマンチック", "ミステリアス"
+  ],
+  skin: [
+    "A", "B", "C", "D", "E", "F"
+  ],
+  bangs: [
+    "ぱっつん", "レイヤー", "さわやかナナメ", "ハンサムセット", "シースルー",
+    "おひめさまカット", "せのびみつあみ", "ナナメバング", "はつねミク エムじバング", "Pまるさま。まえがみ",
+    "オトナワンレン", "ぱっつんエムじ", "オンまゆシースルー", "かろやかナナメ", "ロングカーテン",
+    "ひみつのわたしバング", "うちまきスウィート", "センターパート", "ゆるまきナナメ", "おおぞらあかり ドリーミーバング",
+    "はなやかセンターパート", "こわこハツシン", "さわやかフレッシュ", "おしゃれみつあみ", "おめかしシースルー",
+    "アイドルぱっつん", "ポンパドール", "おじょうさまウェーブ", "エムじバング", "ぴょんぴょんインテー",
+    "ラフぱっつん", "もふもふガーリー"
+  ],
+  // ひまりツインテ、みつきロング、つむぎロング、サクラポニテ、タマキみつあみ、リンリンおだんご、チィショートを除外済み（31種）
+  backHair: [
+    "すっきりショート", "ナチュラルボブ", "あこがれロング", "ピュアサイドポニー", "モダンクール",
+    "たゆんみつあみ", "はつねミク ツインテ", "Pまるさま。うしろがみ", "ポップポップおだんご", "ゆるやかウェーブ",
+    "くびれミディアム", "プリンスウルフ", "ときめきツインテール", "フローラプリンセス", "トゲトゲサイド",
+    "ゆったりおさげ", "ふんわりツインテール", "くるりんハーフアップ", "リボンウェーブ", "おおぞらあかり ドリーミーセミロング",
+    "くらげおだんご", "チアフルボブ", "おしとやか", "ゆるまきテールロング", "クラシックツイン",
+    "ワンカールボブ", "トゲトゲツイン", "シンフォニーサイド", "ゆるまきツインテ", "サイドおだんごロング",
+    "エアリーマッシュ"
+  ],
+  mesh: [
+    "ほそメッシュ", "グラデ", "インナーカラー"
+  ],
+  makeup: [
+    "おしゃまガール", "あいらしペールピンク", "はじけるダンサー", "ピュアウエディングメイク", "みゃむだいすきメイク",
+    "きらりアプリコットピーチ", "ひまりハートメイク", "みつきムーンメイク", "ひみつのわたしメイク", "ホットラズベリー",
+    "つむぎクローバー", "サマーオーシャン", "そよそよシャボンだま", "といきメロウグリーン", "キラッCHUメイク",
+    "トランプメイク", "ウィンタースノー", "あうるメイク", "ひなメイク", "さむぞらウィンター",
+    "クアップ", "ほほえみのシンフォニアメイク", "ゴールドスマイル", "バーチャル", "しあわせオレンジ",
+    "ひまりキューティーメイク", "みつきビューティーメイク", "スペースピンクメイク", "スペースブルーメイク", "スターコスメメイク",
+    "すずやかリングメイク", "きらきらギャラクシー", "アイムゥラブリーメイク", "らぁらメイク", "スパークソレイユ",
+    "ハーモニーピンクメイク", "ハーモニーブルーメイク", "コバルトローズメイク", "うるツヤビューティーメイク", "リングウィング",
+    "エターナルカラフルメイク", "あいらしペールオレンジ", "そよかぜリーフ", "まんかいブロッサムメイク", "キラキララメ",
+    "ハニーシトラス", "フォーチュメイク", "ファントムクリスタル", "キラキラギャラクシーレッド", "シック",
+    "ハロウィンナイト", "じょうねつジュエルレッドメイク", "きぼうジュエルパープルメイク", "フォーチュキラキラメイク"
+  ],
+  onepoint: [
+    "オーバルめがね", "なきぼくろ", "ボーカルドールアクセ", "レイニードロップ", "マジックアワーグラス",
+    "フレンドシップ", "おしとやかめがね", "ひみつのわたしアイパッチ", "くちもとほくろ", "ほっぺリボン",
+    "イエローローズアイパッチ", "ぷにぷにあしあとピンク", "ぷにぷにあしあとブルー", "15しゅうねんシール", "じつはスマートまるめがね",
+    "プリンセスティアラ", "ピンクほっぺ", "フラワーペイント", "ほっぺリボンホワイト", "おねがいプリズムシール",
+    "サマードロップグラス", "ぐみぐみシール", "すきアイパッチ", "フォーチュかざり"
+  ],
+  brand: [
+    "Poppin' Heart（ポッピンハート）",
+    "Miracle Moon (ミラクルムーン)",
+    "Flower March（フラワーマーチ）",
+    "Scarlet Butterfly (スカーレットバタフライ)",
+    "Rosession (ロゼッション)",
+    "RAINBOW CANDY (レインボーキャンディ)",
+    "Bear Bear Bear (ベアベアベア)",
+    "Love My Music (ラブマイミュージック)",
+    "Prism Stone (プリズムストーン)",
+    "Crystal Verse（クリスタルバース）",
+    "Princess Ring（プリンセスリング）",
+    "Pretty Collection (プリティーコレクション)",
+    "CUTIE CARAT（キューティーカラット）",
+    "Future School（フューチャースクール）"
+  ],
+  jewelBrace: [
+    "アイプリブレス（ひまり）",
+    "アイプリブレス（みつき）",
+    "アイプリブレス（つむぎ）",
+    "アイプリブレス（サクラ）",
+    "アイプリブレス（タマキ）",
+    "アイプリブレス（アイリ）",
+    "アイプリブレス（リンリン）",
+    "アイプリブレス（チィ）",
+    "プリンセスモデル",
+    "じゅりあRモデル",
+    "えるRモデル",
+    "ひまりRモデル",
+    "みつきRモデル",
+    "おとめRモデル",
+    "すばるRモデル",
+    "ビビRモデル",
+    "チィRモデル",
+    "リングRモデル",
+    "つむぎRモデル",
+    "ダークチィモデル",
+    "ダークサクラモデル",
+    "ダークタマキモデル",
+    "ダークアイリモデル",
+    "ダークリンリンモデル",
+    "サクラRモデル",
+    "タマキRモデル",
+    "アイリRモデル",
+    "リンリンRモデル",
+    "ジュエル（いのり）",
+    "ゆめジュエル（あおい）",
+    "ゆうじょうジュエル（ぐみ）",
+    "ゆうきジュエル（おりびあ）",
+    "じょうねつジュエル（ナナ）",
+    "きぼうジュエル（エマ）",
+    "きせきジュエル（フォーチュ）"
+  ]
+};
+
+// ヘアカラー＆メッシュカラー全89色
+const DEFAULT_HAIR_COLORS = [
+  { name: "カーネーションレッド", group: "赤系", hex: "#E62E2D" },
+  { name: "チェリーレッド", group: "赤系", hex: "#E51E4B" },
+  { name: "サクラレッド", group: "赤系", hex: "#E52B50" },
+  { name: "アップルレッド", group: "赤系", hex: "#C8102E" },
+  { name: "あまねレッド", group: "赤系", hex: "#9E1B1E" },
+  { name: "あいらレッド", group: "赤系", hex: "#B84A39" },
+  { name: "クラッシュオレンジ", group: "オレンジ系", hex: "#FF5A1F" },
+  { name: "マリネオレンジ", group: "オレンジ系", hex: "#F26430" },
+  { name: "リンリンオレンジ", group: "オレンジ系", hex: "#F36C21" },
+  { name: "ブラッドオレンジ", group: "オレンジ系", hex: "#C83E1B" },
+  { name: "オレンジジャム", group: "オレンジ系", hex: "#F08C3A" },
+  { name: "フルーティーマーマレード", group: "オレンジ系", hex: "#F7A81B" },
+  { name: "つむぎクローバーイエロー", group: "黄・ゴールド系", hex: "#FFD028" },
+  { name: "ゆうきジュエルイエロー", group: "黄・ゴールド系", hex: "#FDE15D" },
+  { name: "レモンチーズケーキ", group: "黄・ゴールド系", hex: "#FCD96B" },
+  { name: "サンシャインイエロー", group: "黄・ゴールド系", hex: "#FFF08A" },
+  { name: "ゆいイエロー", group: "黄・ゴールド系", hex: "#FFF29C" },
+  { name: "みつきイエロー", group: "黄・ゴールド系", hex: "#FBE7B2" },
+  { name: "クラウンゴールド", group: "黄・ゴールド系", hex: "#F5D76E" },
+  { name: "シャイニーゴールド", group: "黄・ゴールド系", hex: "#E3D299" },
+  { name: "リッチクリーム", group: "黄・ゴールド系", hex: "#EFE2BD" },
+  { name: "ピュアアイボリー", group: "黄・ゴールド系", hex: "#F9E3D0" },
+  { name: "フォレストグリーン", group: "緑・黄緑系", hex: "#229A47" },
+  { name: "リーフグリーン", group: "緑・黄緑系", hex: "#28B463" },
+  { name: "ゆうじょうジュエルグリーン", group: "緑・黄緑系", hex: "#7CE868" },
+  { name: "ファルルグリーン", group: "緑・黄緑系", hex: "#8CE66B" },
+  { name: "アイリグリーン", group: "緑・黄緑系", hex: "#B4F075" },
+  { name: "あさづみグリーン", group: "緑・黄緑系", hex: "#87E58B" },
+  { name: "フレッシュミント", group: "緑・黄緑系", hex: "#6CE5B1" },
+  { name: "ファララグリーン", group: "緑・黄緑系", hex: "#9CF2A5" },
+  { name: "シュガーミント", group: "緑・黄緑系", hex: "#A8F2E2" },
+  { name: "ほがらかまっちゃ", group: "緑・黄緑系", hex: "#84A955" },
+  { name: "ホワイトリリー", group: "緑・黄緑系", hex: "#E8FAD4" },
+  { name: "はつねミクグリーン", group: "青緑・水色系", hex: "#29B6C4" },
+  { name: "ベリーブルーグリーン", group: "青緑・水色系", hex: "#0E6B77" },
+  { name: "ヒスイグリーン", group: "青緑・水色系", hex: "#3E8E8E" },
+  { name: "アイスブルー", group: "青緑・水色系", hex: "#15B2E6" },
+  { name: "ラッキーブルースカイ", group: "青緑・水色系", hex: "#42C2F4" },
+  { name: "みゃむライトブルー", group: "青緑・水色系", hex: "#6EE2E8" },
+  { name: "みつきムーンブルー", group: "青緑・水色系", hex: "#68B8F2" },
+  { name: "ゆきミクライトブルー", group: "青緑・水色系", hex: "#9FE0F7" },
+  { name: "ウィンターフロスト", group: "青緑・水色系", hex: "#B5F0EC" },
+  { name: "クリスタルパールブルー", group: "青緑・水色系", hex: "#A8C8F0" },
+  { name: "ベビーブルー", group: "青緑・水色系", hex: "#D5E3F7" },
+  { name: "フローズンスノー", group: "青緑・水色系", hex: "#D3E8F2" },
+  { name: "ピュアホワイトブルー", group: "青緑・水色系", hex: "#EBF7FC" },
+  { name: "しんかいブルー", group: "青・紺系", hex: "#1848C4" },
+  { name: "ブルーバタフライ", group: "青・紺系", hex: "#2864B4" },
+  { name: "りんかブルー", group: "青・紺系", hex: "#5B6BE1" },
+  { name: "よぞらネイビー", group: "青・紺系", hex: "#22294A" },
+  { name: "アイ ダークパープル", group: "紫系", hex: "#482B8A" },
+  { name: "ひみつのわたしカラー", group: "紫系", hex: "#4B2678" },
+  { name: "プラムパープル", group: "紫系", hex: "#9B30B8" },
+  { name: "ウィッチパープル", group: "紫系", hex: "#9C3E9B" },
+  { name: "レーズンパープル", group: "紫系", hex: "#6E1848" },
+  { name: "ブルーベリーパープル", group: "紫系", hex: "#A865D8" },
+  { name: "メロウパープル", group: "紫系", hex: "#C88CF2" },
+  { name: "らぁらパープル", group: "紫系", hex: "#B78FD6" },
+  { name: "チィパープル", group: "紫系", hex: "#B0B5F5" },
+  { name: "サマーオーシャンパープル", group: "紫系", hex: "#B4B4E8" },
+  { name: "マーガレットパープル", group: "紫系", hex: "#D9C4F2" },
+  { name: "フラミンゴピンク", group: "ピンク系", hex: "#F51CA8" },
+  { name: "プリズムピンク", group: "ピンク系", hex: "#E61E78" },
+  { name: "マゼンタマーガレット", group: "ピンク系", hex: "#EA4CA8" },
+  { name: "まつりピンク", group: "ピンク系", hex: "#F46B96" },
+  { name: "なるピンク", group: "ピンク系", hex: "#F47C8B" },
+  { name: "ファンタジーピンク", group: "ピンク系", hex: "#F699B4" },
+  { name: "ひまりハートピンク", group: "ピンク系", hex: "#FA9FD0" },
+  { name: "ひまりピンク", group: "ピンク系", hex: "#FCC2E6" },
+  { name: "さくらミクピンク", group: "ピンク系", hex: "#F9BBD0" },
+  { name: "マシュマロピンク", group: "ピンク系", hex: "#F9D5E5" },
+  { name: "グレイスローズ", group: "ピンク系", hex: "#C46B88" },
+  { name: "ピュアホワイトピンク", group: "ピンク系", hex: "#FCEEF5" },
+  { name: "おおぞらあかり ドリーミーブラウン", group: "茶・ベージュ系", hex: "#C87432" },
+  { name: "ルビーブラウン", group: "茶・ベージュ系", hex: "#D4B46A" },
+  { name: "ラブブラウン", group: "茶・ベージュ系", hex: "#7A4B16" },
+  { name: "キャラメルブラウン", group: "茶・ベージュ系", hex: "#6E3E19" },
+  { name: "マロンブラウン", group: "茶・ベージュ系", hex: "#7D5D3B" },
+  { name: "ココアクッキー", group: "茶・ベージュ系", hex: "#6E3840" },
+  { name: "ビターチョコレート", group: "茶・ベージュ系", hex: "#4D2E1B" },
+  { name: "うぐいすアッシュ", group: "茶・ベージュ系", hex: "#A89476" },
+  { name: "タマキブラウン", group: "茶・ベージュ系", hex: "#C9B2A2" },
+  { name: "ノーブルホワイト", group: "無彩色系", hex: "#F7F7F7" },
+  { name: "リングホワイト", group: "無彩色系", hex: "#F2F4F5" },
+  { name: "みちるグレー", group: "無彩色系", hex: "#C8CCD0" },
+  { name: "スモークアッシュ", group: "無彩色系", hex: "#929292" },
+  { name: "エレガントブラック", group: "無彩色系", hex: "#585468" },
+  { name: "つむぎブラック", group: "無彩色系", hex: "#4A4A4C" },
+  { name: "ビューティーブラック", group: "無彩色系", hex: "#333333" }
+];
+
+// 他コンテンツ元アイカラー18種
+const CROSSOVER_EYE_NAMES = new Set([
+  "みゃむアイ",
+  "まつりアイ",
+  "ねむりのファルルアイ",
+  "はつねミクアイ",
+  "Pまるさま。アイ",
+  "ゆいスターアイ",
+  "ファララクロック",
+  "らぁらアイ",
+  "みらいアイ",
+  "プリ☆チャンキラッとアイ",
+  "アイ カラコン",
+  "ゆきミクアイ",
+  "さくらミクアイ",
+  "なるアイ",
+  "りんねアイ",
+  "おおぞらあかり ドリーミーアイカラー",
+  "キラッCHUアイ",
+  "ルビー カラコン"
+]);
+
+// アイカラー全108種（オーロラウェディングアイ、ラブブラウンアイ、みあスターアイ、シンフォニアアイを除外済み）
+const DEFAULT_EYE_COLORS = [
+  { name: "スイートチェリー", group: "赤系", rim: "#5C0A0A", top: "#D91414" },
+  { name: "キャンディチェリー", group: "赤系", rim: "#6B0F0F", top: "#E01B22" },
+  { name: "パッションローズレッド", group: "赤系", rim: "#52081B", top: "#D9164B", pupil: "#FF6699" },
+  { name: "ヴァンパイアレディ", group: "赤系", rim: "#2B050B", top: "#B80B24", pupil: "#1A0408" },
+  { name: "こいするちょこハート", group: "赤系", rim: "#59121B", top: "#D92B3A", pupil: "#FF99AA" },
+  { name: "ダークサクラアイ", group: "赤系", rim: "#140505", top: "#9E0E0E", pupil: "#1A0000" },
+  { name: "ビーナスステラ", group: "オレンジ系", rim: "#5C2808", top: "#F27405", bottom: "#FFB833" },
+  { name: "かおるキンモクセイ", group: "オレンジ系", rim: "#6E3508", top: "#F58A07", bottom: "#FFD24C" },
+  { name: "Pまるさま。アイ", group: "オレンジ系", rim: "#6E2E0A", top: "#F28518", bottom: "#FFE066", crossover: true },
+  { name: "はなやかガーネット", group: "オレンジ系", rim: "#6B1829", top: "#E84A27", bottom: "#FF70A6" },
+  { name: "イースターラビット", group: "オレンジ系", rim: "#663A0A", top: "#F5A623", bottom: "#FFE866" },
+  { name: "ゆうきフラワーアイ", group: "オレンジ系", rim: "#7A5642", top: "#F7B787", bottom: "#FFE8CC", sub: "#FF99B8" },
+  { name: "とこなつイエロー", group: "黄系", rim: "#5C4800", top: "#FFE01B", bottom: "#FFF475" },
+  { name: "キャンディレモン", group: "黄系", rim: "#594D0A", top: "#E6D817" },
+  { name: "フルーティーレモン", group: "黄系", rim: "#5C520A", top: "#EBD926" },
+  { name: "つむぎアイ", group: "黄系", rim: "#66530A", top: "#F2D63D", pupil: "#FFF599" },
+  { name: "ファララクロック", group: "黄系", rim: "#5E4F0E", top: "#EBD43B", pupil: "#FFF299", crossover: true },
+  { name: "キラッCHUアイ", group: "黄系", rim: "#5C3A0A", top: "#F5B82E", bottom: "#FFE666", pupil: "#FF6600", crossover: true },
+  { name: "もりのメルヘンハート", group: "緑・黄緑系", rim: "#0D4F24", top: "#1EB854", pupil: "#A8F5B8" },
+  { name: "トゥインクルミント", group: "緑・黄緑系", rim: "#0E542B", top: "#1CC466" },
+  { name: "ルミナスミント", group: "緑・黄緑系", rim: "#125930", top: "#2AD474" },
+  { name: "わかくさグリーン", group: "緑・黄緑系", rim: "#2B5C12", top: "#6EDB30", bottom: "#B8F566" },
+  { name: "マスカットジュレ", group: "緑・黄緑系", rim: "#2E5C12", top: "#78D936", bottom: "#C4F573" },
+  { name: "ぽかぽかタンポポ", group: "緑・黄緑系", rim: "#3A5912", top: "#9EE026", bottom: "#FFF059" },
+  { name: "はつねミクアイ", group: "青緑・水色系", rim: "#0A4F59", top: "#1BB3C2", crossover: true },
+  { name: "らぁらアイ", group: "青緑・水色系", rim: "#0C5447", top: "#1EC29A", crossover: true },
+  { name: "ヒスイキャットアイ", group: "青緑・水色系", rim: "#0E4F45", top: "#22B59B", pupil: "#0D332D" },
+  { name: "バーチャルコード", group: "青緑・水色系", rim: "#0E4A3E", top: "#20B89E", pupil: "#A3FFF0" },
+  { name: "ベリーブルーアイ", group: "青緑・水色系", rim: "#123B40", top: "#2C7882" },
+  { name: "しゅわしゅわソーダ", group: "青緑・水色系", rim: "#125C6E", top: "#2BC4DE", bottom: "#99F2FF" },
+  { name: "アクアマリン", group: "青緑・水色系", rim: "#0D4D73", top: "#24B0F0" },
+  { name: "ピュアマリン", group: "青緑・水色系", rim: "#0F4A75", top: "#29A8EB" },
+  { name: "まつりアイ", group: "青緑・水色系", rim: "#14446E", top: "#1F8CE6", bottom: "#7CE2FF", crossover: true },
+  { name: "ぽとぽとしずくアイ", group: "青緑・水色系", rim: "#124A7A", top: "#269EF2", bottom: "#99E6FF" },
+  { name: "みつきアイ", group: "青緑・水色系", rim: "#104673", top: "#299CEB", bottom: "#8FD8FF" },
+  { name: "おねがいみつきアイ", group: "青緑・水色系", rim: "#144A75", top: "#38A3EB", bottom: "#A3E0FF" },
+  { name: "りんねアイ", group: "青緑・水色系", rim: "#124269", top: "#248AD6", bottom: "#8CE0FF", crossover: true },
+  { name: "ゆめジュエルスターアイ", group: "青緑・水色系", rim: "#1A4D7A", top: "#47B5F5", bottom: "#B8F0FF", pupil: "#FFF299" },
+  { name: "ムーンシャカシャカアイ", group: "青緑・水色系", rim: "#1E5475", top: "#57C4F2", bottom: "#C2F2FF", pupil: "#FFF280" },
+  { name: "プリンセスムーンアイ", group: "青緑・水色系", rim: "#1F5275", top: "#61C2F2", bottom: "#CCF5FF", pupil: "#FFE875" },
+  { name: "コスモスガーデンブルー", group: "青緑・水色系", rim: "#245A7A", top: "#6BCBF5", bottom: "#D1F5FF" },
+  { name: "おねがいプリンセスブルー", group: "青緑・水色系", rim: "#2B5E7D", top: "#75CCF5", bottom: "#D6F5FF" },
+  { name: "フォーチュブルーアイ", group: "青緑・水色系", rim: "#265C73", top: "#73D2ED", bottom: "#CCF5FF" },
+  { name: "ウィンタージュエル", group: "青緑・水色系", rim: "#2E5A82", top: "#7EB8EB", bottom: "#D9EEFF" },
+  { name: "フロストシャーベット", group: "青緑・水色系", rim: "#3A6B78", top: "#8CDCE8", bottom: "#E0FAFF" },
+  { name: "プリうさブルーアイ", group: "青緑・水色系", rim: "#3E6B7A", top: "#99E0EB", bottom: "#E3FAFF" },
+  { name: "ゴーストレディ", group: "青緑・水色系", rim: "#475C70", top: "#A3C4DB", bottom: "#E6F2FA" },
+  { name: "ビーナスステラブルー", group: "青・紺系", rim: "#0A2B6E", top: "#1A6BE6", bottom: "#66B8FF" },
+  { name: "クールキャットアイ", group: "青・紺系", rim: "#0E2E6E", top: "#2478E6", pupil: "#0A1B40" },
+  { name: "スターズブルーアイ", group: "青・紺系", rim: "#12286E", top: "#295CE6", bottom: "#80BFFF", pupil: "#FFF299" },
+  { name: "ゆきミクアイ", group: "青・紺系", rim: "#143873", top: "#2682E0", bottom: "#8CD1FF", crossover: true },
+  { name: "あめあめしずく", group: "青・紺系", rim: "#1C4278", top: "#428CE6", bottom: "#A8D8FF" },
+  { name: "ほしぞらナイト", group: "青・紺系", rim: "#161B54", top: "#333DB8", bottom: "#8A96F5", pupil: "#FFE875" },
+  { name: "スターリーミッドナイト", group: "青・紺系", rim: "#141936", top: "#283366", bottom: "#6E7DB8", pupil: "#FFE880" },
+  { name: "ネオンバイオレット", group: "紫系", rim: "#380E63", top: "#8A2BE2", bottom: "#D48CFF" },
+  { name: "ジューシーグレープ", group: "紫系", rim: "#3D125E", top: "#8C33C4", bottom: "#D999FF" },
+  { name: "アイ カラコン", group: "紫系", rim: "#2B1259", top: "#6E33B8", bottom: "#C48CFF", pupil: "#FFFFFF", crossover: true },
+  { name: "ひみつのわたしアイ", group: "紫系", rim: "#29165E", top: "#5C3BC4", bottom: "#B8A3FF" },
+  { name: "ひまりアイ", group: "紫系", rim: "#2B1E66", top: "#5E4AE0", bottom: "#B5A8FF" },
+  { name: "みらいアイ", group: "紫系", rim: "#332470", top: "#6E5CE6", bottom: "#C4B8FF", crossover: true },
+  { name: "ほしくずクレッセント", group: "紫系", rim: "#2B2159", top: "#6152B8", bottom: "#BDB3F5", pupil: "#FFE880" },
+  { name: "じしんアニマルアイ", group: "紫系", rim: "#451A5C", top: "#9E47C4", bottom: "#E8A8FF", pupil: "#2B0A3D" },
+  { name: "ゆいスターアイ", group: "紫系", rim: "#47266B", top: "#9966D9", bottom: "#E8CCFF", pupil: "#FFE880", crossover: true },
+  { name: "おねがいひまりアイ", group: "紫系", rim: "#4A296E", top: "#A370DB", bottom: "#EBD1FF" },
+  { name: "フォーチュパープルアイ", group: "紫系", rim: "#4F4273", top: "#A89CE0", bottom: "#E6E0FF" },
+  { name: "プリうさパープルアイ", group: "紫系", rim: "#524773", top: "#B3A8E0", bottom: "#EBE6FF" },
+  { name: "おねがいスターアイ", group: "紫系", rim: "#544A73", top: "#B8B0E6", bottom: "#F0EBFF", pupil: "#FFE899" },
+  { name: "コーデメイツアイ", group: "紫系", rim: "#59527A", top: "#B8B8EB", bottom: "#F0E6FF", sub: "#B8E8FF" },
+  { name: "さくらミクアイ", group: "ピンク系", rim: "#5C0C30", top: "#D91E6B", bottom: "#FF85B8", crossover: true },
+  { name: "ルビー カラコン", group: "ピンク系", rim: "#540A29", top: "#CC1458", bottom: "#FF6699", pupil: "#FFFFFF", crossover: true },
+  { name: "パッションローズアイ", group: "ピンク系", rim: "#4F0D3D", top: "#CC1F8A", bottom: "#8C33C4" },
+  { name: "ラブきゅんスイート", group: "ピンク系", rim: "#5E123B", top: "#E62E8A", bottom: "#FF99CC" },
+  { name: "フレッシュベリー", group: "ピンク系", rim: "#611438", top: "#E83882", bottom: "#FFA3C8" },
+  { name: "ピュアベリー", group: "ピンク系", rim: "#61173B", top: "#EB428B", bottom: "#FFA8CE" },
+  { name: "プリ☆チャンキラッとアイ", group: "ピンク系", rim: "#631C3E", top: "#EB4C93", bottom: "#FFB3D6", pupil: "#FFF099", crossover: true },
+  { name: "おねがいプリンセスピンク", group: "ピンク系", rim: "#662445", top: "#F062A3", bottom: "#FFC2DF" },
+  { name: "コスモスガーデンピンク", group: "ピンク系", rim: "#662647", top: "#F26BA8", bottom: "#FFC7E2" },
+  { name: "プリンセスハートアイ", group: "ピンク系", rim: "#692B4C", top: "#F275B0", bottom: "#FFCCE5", pupil: "#FFF099" },
+  { name: "ハートシャカシャカアイ", group: "ピンク系", rim: "#6B2E4F", top: "#F580B8", bottom: "#FFD1E8", pupil: "#FFFFFF" },
+  { name: "すきジュエルハートアイ", group: "ピンク系", rim: "#6E3052", top: "#F585BD", bottom: "#FFD4EA", pupil: "#FFE899" },
+  { name: "フォーチュアイ", group: "ピンク系", rim: "#703857", top: "#F594C4", bottom: "#FFD9EC" },
+  { name: "プリうさピンクアイ", group: "ピンク系", rim: "#733E5B", top: "#F7A3CC", bottom: "#FFE0F0" },
+  { name: "ミルキーいちご", group: "ピンク系", rim: "#6E424D", top: "#E8A3B3", bottom: "#FFE0E8" },
+  { name: "おおぞらあかり ドリーミーアイカラー", group: "ピンク系", rim: "#5E2633", top: "#C95B73", bottom: "#F5B3C2", crossover: true },
+  { name: "なるアイ", group: "茶・ベージュ系", rim: "#4D280A", top: "#B8681E", bottom: "#F0B86E", crossover: true },
+  { name: "やすらぎウッド", group: "茶・ベージュ系", rim: "#422612", top: "#8C582B", bottom: "#CCA070" },
+  { name: "おだやかウッド", group: "茶・ベージュ系", rim: "#472A14", top: "#966132", bottom: "#D4A97A" },
+  { name: "うさぎきゅるっとアイ", group: "無彩色系", rim: "#1A1414", top: "#332B2B", bottom: "#6E6262" },
+  { name: "クラウディナイト", group: "無彩色系", rim: "#212429", top: "#4A5059", bottom: "#949BA6" },
+  { name: "グレイシャドウ", group: "無彩色系", rim: "#26292E", top: "#595E66", bottom: "#A8AEB8" },
+  { name: "ねむりのファルルアイ", group: "無彩色系", rim: "#3B404D", top: "#848C9E", bottom: "#CED4E0", crossover: true },
+  { name: "ジングルベルカラコン", group: "オッドアイ", odd: true, rightRim: "#590D0D", rightTop: "#D91E1E", leftRim: "#0E521C", leftTop: "#24B83E" },
+  { name: "ハッピーハロウィン", group: "オッドアイ", odd: true, rightRim: "#45125E", rightTop: "#9E2BE0", leftRim: "#6E3208", leftTop: "#F58A18" },
+  { name: "スプリングミックス", group: "多色系", rim: "#66263E", top: "#F26B9E", bottom: "#FFE666" },
+  { name: "サンセットアイ", group: "多色系", rim: "#3D2159", top: "#8A47C4", bottom: "#FF8C42", sub: "#FFE666" },
+  { name: "レジェンドカルテット", group: "多色系", rim: "#1C426E", top: "#4299E6", bottom: "#FF9E42", sub: "#FFE875" },
+  { name: "きらめきプリンセス", group: "多色系", rim: "#2B4A73", top: "#66C2F5", bottom: "#FFA3D1" },
+  { name: "スターズピンクアイ", group: "多色系", rim: "#244D75", top: "#57C4F5", bottom: "#FF85C2", pupil: "#FFF299" },
+  { name: "ときめきジュエルアイ", group: "多色系", rim: "#295275", top: "#66CCF5", bottom: "#FFA3CC", sub: "#FFF080" },
+  { name: "むてきミラクルアイ", group: "多色系", rim: "#1E3873", top: "#388AE6", bottom: "#F56BB8", sub: "#B380FF" },
+  { name: "マジカルキラキラアイ", group: "多色系", rim: "#213B75", top: "#4794F2", bottom: "#B385FF", pupil: "#FFF299" },
+  { name: "あこがれスペースアイ", group: "多色系", rim: "#263370", top: "#5778EB", bottom: "#E694E0", pupil: "#FFF299" },
+  { name: "みゃむアイ", group: "多色系", rim: "#3B2E70", top: "#8C70EB", bottom: "#8CE6FF", crossover: true },
+  { name: "しんらいメロディアイ", group: "多色系", rim: "#334766", top: "#66D4F5", bottom: "#FFE666", sub: "#FF94C4" },
+  { name: "スターコスメアイ", group: "多色系", rim: "#4A4F73", top: "#8CE0FF", bottom: "#FFB3D9", sub: "#FFF299" },
+  { name: "ゆうじょうプリンセスアイ", group: "多色系", rim: "#475973", top: "#9CE0FA", bottom: "#FFF099", sub: "#FFB8D9" },
+  { name: "エターナルアイ", group: "多色系", rim: "#544A70", top: "#B8B0F5", bottom: "#FFD1E8", sub: "#B8F0FF" }
+];
+
+// ==================== ストレージキー ====================
+const KEY_CUSTOM_TEXT = "aipri_gacha_sheets_v1_text";
+const KEY_SAVED_RECIPES = "aipri_gacha_sheets_v1_recipes";
+const KEY_SHEET_URLS = "aipri_gacha_sheets_v1_urls";
+const KEY_SHEET_CACHE = "aipri_gacha_sheets_v1_cache";
+const KEY_FILTERS = "aipri_gacha_sheets_v1_filters";
+
+// ==================== スプレッドシート定義（エクセルのシート構成に対応） ====================
+const SHEET_DEFS = [
+  {
+    id: "faceSkin",
+    label: "1.「フェイス・肌」シート CSV URL",
+    placeholder: "https://docs.google.com/spreadsheets/d/e/.../pub?gid=...&single=true&output=csv",
+    targets: ["face", "skin"]
+  },
+  {
+    id: "bangs",
+    label: "2.「まえがみ」シート CSV URL",
+    placeholder: "https://docs.google.com/spreadsheets/d/e/.../pub?gid=...&single=true&output=csv",
+    targets: ["bangs"]
+  },
+  {
+    id: "backHair",
+    label: "3.「うしろがみ」シート CSV URL",
+    placeholder: "https://docs.google.com/spreadsheets/d/e/.../pub?gid=...&single=true&output=csv",
+    targets: ["backHair"]
+  },
+  {
+    id: "hairColor",
+    label: "4.「ヘア・メッシュカラー」シート CSV URL",
+    placeholder: "https://docs.google.com/spreadsheets/d/e/.../pub?gid=...&single=true&output=csv",
+    targets: ["hairColor"]
+  },
+  {
+    id: "eyeColor",
+    label: "5.「アイカラー」シート CSV URL",
+    placeholder: "https://docs.google.com/spreadsheets/d/e/.../pub?gid=...&single=true&output=csv",
+    targets: ["eyeColor"]
+  },
+  {
+    id: "mmw",
+    label: "6.「メッシュ・メイク・ワンポイント」シート CSV URL",
+    placeholder: "https://docs.google.com/spreadsheets/d/e/.../pub?gid=...&single=true&output=csv",
+    targets: ["mesh", "makeup", "onepoint"]
+  },
+  {
+    id: "opt",
+    label: "7.「ブランド・ブレス・ジュエル」シート CSV URL",
+    placeholder: "https://docs.google.com/spreadsheets/d/e/.../pub?gid=...&single=true&output=csv",
+    targets: ["brand", "jewelBrace"]
+  }
+];
+
+// ==================== 状態管理 ====================
+function cloneLists(obj) {
+  const out = {};
+  for (const k in obj) {
+    if (Object.prototype.hasOwnProperty.call(obj, k)) {
+      out[k] = [...obj[k]];
+    }
+  }
+  return out;
+}
+
+let customTextLists = (() => {
+  try {
+    const raw = safeStorage.getItem(KEY_CUSTOM_TEXT);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return { ...cloneLists(DEFAULT_TEXT_LISTS), ...parsed };
+    }
+  } catch (e) {}
+  return cloneLists(DEFAULT_TEXT_LISTS);
+})();
+
+let sheetUrls = (() => {
+  try {
+    const raw = safeStorage.getItem(KEY_SHEET_URLS);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) {
+    return {};
+  }
+})();
+
+let sheetCache = (() => {
+  try {
+    const raw = safeStorage.getItem(KEY_SHEET_CACHE);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) {
+    return {};
+  }
+})();
+
+let savedRecipes = (() => {
+  try {
+    const raw = safeStorage.getItem(KEY_SAVED_RECIPES);
+    return raw ? JSON.parse(raw) : [];
+  } catch (e) {
+    return [];
+  }
+})();
+
+let filters = (() => {
+  try {
+    const raw = safeStorage.getItem(KEY_FILTERS);
+    if (raw) {
+      const p = JSON.parse(raw);
+      return {
+        includeNoMesh: p.includeNoMesh !== undefined ? !!p.includeNoMesh : true,
+        includeCrossoverEye: p.includeCrossoverEye !== undefined ? !!p.includeCrossoverEye : true
+      };
+    }
+  } catch (e) {}
+  return { includeNoMesh: true, includeCrossoverEye: true };
+})();
+
+const sheetStatusMap = {}; // sheetId -> { state: "ok"|"err"|"none", count: number, msg: string }
+
+const MAIN_FIELDS = [
+  { key: "face", label: "フェイス", type: "text" },
+  { key: "skin", label: "はだ", type: "text" },
+  { key: "bangs", label: "まえがみ", type: "text" },
+  { key: "backHair", label: "うしろがみ", type: "text" },
+  { key: "hairColor", label: "ヘアカラー", type: "hairColor", wide: true },
+  { key: "mesh", label: "メッシュタイプ", type: "mesh" },
+  { key: "meshColor", label: "メッシュカラー", type: "meshColor" },
+  { key: "eyeColor", label: "アイカラー", type: "eyeColor", wide: true },
+  { key: "makeup", label: "メイク", type: "text" },
+  { key: "onepoint", label: "ワンポイント", type: "text" }
+];
+
+const OPTION_FIELDS = [
+  { key: "brand", label: "ブランド" },
+  { key: "jewelBrace", label: "アイプリブレス / おねがいジュエル" }
+];
+
+const state = {
+  results: {},
+  locks: {},
+  optionModes: {
+    brand: "gacha",
+    jewelBrace: "gacha"
+  },
+  manualValues: {
+    brand: "",
+    jewelBrace: ""
+  }
+};
+
+// ==================== CSVパーサー＆URL変換 ====================
+
+function parseCSV(text) {
+  const rows = [];
+  let row = [];
+  let cell = "";
+  let inQuotes = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    const next = text[i + 1];
+
+    if (inQuotes) {
+      if (ch === '"' && next === '"') {
+        cell += '"';
+        i++;
+      } else if (ch === '"') {
+        inQuotes = false;
+      } else {
+        cell += ch;
+      }
+    } else {
+      if (ch === '"') {
+        inQuotes = true;
+      } else if (ch === ",") {
+        row.push(cell.trim());
+        cell = "";
+      } else if (ch === "\r" && next === "\n") {
+        row.push(cell.trim());
+        rows.push(row);
+        row = [];
+        cell = "";
+        i++;
+      } else if (ch === "\n" || ch === "\r") {
+        row.push(cell.trim());
+        rows.push(row);
+        row = [];
+        cell = "";
+      } else {
+        cell += ch;
+      }
+    }
+  }
+  if (cell.length > 0 || row.length > 0) {
+    row.push(cell.trim());
+    rows.push(row);
+  }
+  return rows;
+}
+
+function buildCandidateFetchUrls(rawUrl) {
+  const url = (rawUrl || "").trim();
+  if (!url) return [];
+  const candidates = [];
+
+  // パターン1: すでにウェブに公開(pub)のCSV URL
+  if (url.includes("/pub")) {
+    if (url.includes("output=csv")) {
+      candidates.push(url);
+    } else {
+      const sep = url.includes("?") ? "&" : "?";
+      candidates.push(url + sep + "output=csv");
+    }
+    return candidates;
+  }
+
+  // パターン2: 通常の編集/共有URL https://docs.google.com/spreadsheets/d/{ID}/edit#gid={GID}
+  const idMatch = url.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+  if (idMatch && idMatch[1] !== "e") {
+    const sheetId = idMatch[1];
+    const gidMatch = url.match(/[#?&]gid=(\d+)/);
+    const gidParam = gidMatch ? `&gid=${gidMatch[1]}` : "";
+    candidates.push(`https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv${gidParam}`);
+    candidates.push(`https://docs.google.com/spreadsheets/d/${sheetId}/export?format=csv${gidParam}`);
+    return candidates;
+  }
+
+  candidates.push(url);
+  return candidates;
+}
+
+function normalizeHex(str) {
+  if (!str) return null;
+  const m = String(str).match(/#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b/);
+  if (!m) return null;
+  let hex = m[1].toUpperCase();
+  if (hex.length === 3) {
+    hex = hex.split("").map(c => c + c).join("");
+  }
+  return "#" + hex;
+}
+
+function parseEyeColorDetail(name, group, detailStr, isCrossover) {
+  const text = String(detailStr || "");
+  // オッドアイ形式: 右:#590D0D, #D91E1E / 左:#0E521C, #24B83E
+  if (text.includes("右:") && text.includes("左:")) {
+    const parts = text.split("/");
+    const rHexes = (parts[0] || "").match(/#[0-9a-fA-F]{3,6}/g) || [];
+    const lHexes = (parts[1] || "").match(/#[0-9a-fA-F]{3,6}/g) || [];
+    return {
+      name,
+      group: group || "オッドアイ",
+      odd: true,
+      rightRim: normalizeHex(rHexes[0]) || "#333333",
+      rightTop: normalizeHex(rHexes[1] || rHexes[0]) || "#D91E1E",
+      leftRim: normalizeHex(lHexes[0]) || "#333333",
+      leftTop: normalizeHex(lHexes[1] || lHexes[0]) || "#24B83E",
+      crossover: isCrossover
+    };
+  }
+
+  const rimMatch = text.match(/縁\s*[:：]\s*(#[0-9a-fA-F]{3,6})/);
+  const topMatch = text.match(/(?:上|メイン)\s*[:：]\s*(#[0-9a-fA-F]{3,6})/);
+  const bottomMatch = text.match(/下\s*[:：]\s*(#[0-9a-fA-F]{3,6})/);
+  const pupilMatch = text.match(/瞳孔\s*[:：]\s*(#[0-9a-fA-F]{3,6})/);
+  const subMatch = text.match(/サブ\s*[:：]\s*(#[0-9a-fA-F]{3,6})/);
+
+  const allHexes = text.match(/#[0-9a-fA-F]{3,6}/g) || [];
+  const rim = normalizeHex(rimMatch ? rimMatch[1] : allHexes[0]) || "#333333";
+  const top = normalizeHex(topMatch ? topMatch[1] : (allHexes[1] || allHexes[0])) || "#6699FF";
+  const bottom = bottomMatch ? normalizeHex(bottomMatch[1]) : (!topMatch && allHexes[2] ? normalizeHex(allHexes[2]) : null);
+  const pupil = pupilMatch ? normalizeHex(pupilMatch[1]) : null;
+  const sub = subMatch ? normalizeHex(subMatch[1]) : null;
+
+  const obj = {
+    name,
+    group: group || "カスタム",
+    rim,
+    top,
+    crossover: isCrossover
+  };
+  if (bottom) obj.bottom = bottom;
+  if (pupil) obj.pupil = pupil;
+  if (sub) obj.sub = sub;
+  return obj;
+}
+
+function parseSheetTable(sheetId, rows) {
+  // 「アイテム名」を含むヘッダー行を探す
+  let headerIdx = -1;
+  for (let i = 0; i < Math.min(rows.length, 15); i++) {
+    if (rows[i].some(c => c === "アイテム名" || c === "名前" || c === "パーツ名")) {
+      headerIdx = i;
+      break;
+    }
+  }
+  if (headerIdx === -1) headerIdx = 0;
+
+  const headers = rows[headerIdx];
+  const idxName = headers.findIndex(h => h === "アイテム名" || h === "名前" || h === "パーツ名");
+  const idxCat = headers.findIndex(h => h === "カテゴリ" || h === "項目");
+  const idxGroup = headers.findIndex(h => h === "色系統" || h === "系統");
+  const idxCode = headers.findIndex(h => h === "カラーコード" || h === "カラーコード詳細" || h === "HEX");
+  const idxDiv = headers.findIndex(h => h === "コンテンツ区分" || h === "区分");
+  const idxStatus = headers.findIndex(h => h === "ステータス" || h === "状態");
+
+  const nameCol = idxName >= 0 ? idxName : 1;
+  const dataRows = rows.slice(headerIdx + 1);
+
+  if (sheetId === "faceSkin") {
+    const face = [];
+    const skin = [];
+    dataRows.forEach(r => {
+      const name = (r[nameCol] || "").trim();
+      if (!name) return;
+      const st = idxStatus >= 0 ? (r[idxStatus] || "").trim() : "有効";
+      if (st === "除外" || st === "OFF" || st === "無効") return;
+      const cat = idxCat >= 0 ? (r[idxCat] || "").trim() : "";
+      if (cat.includes("はだ") || cat.includes("肌")) {
+        skin.push(name);
+      } else {
+        face.push(name);
+      }
+    });
+    return { face, skin };
+  }
+
+  if (sheetId === "bangs") {
+    const bangs = [];
+    dataRows.forEach(r => {
+      const name = (r[nameCol] || "").trim();
+      if (!name) return;
+      const st = idxStatus >= 0 ? (r[idxStatus] || "").trim() : "有効";
+      if (st === "除外" || st === "OFF" || st === "無効") return;
+      bangs.push(name);
+    });
+    return { bangs };
+  }
+
+  if (sheetId === "backHair") {
+    const backHair = [];
+    dataRows.forEach(r => {
+      const name = (r[nameCol] || "").trim();
+      if (!name) return;
+      const st = idxStatus >= 0 ? (r[idxStatus] || "").trim() : "有効";
+      if (st === "除外" || st === "OFF" || st === "無効") return;
+      backHair.push(name);
+    });
+    return { backHair };
+  }
+
+  if (sheetId === "hairColor") {
+    const hairColor = [];
+    dataRows.forEach(r => {
+      const name = (r[nameCol] || "").trim();
+      if (!name) return;
+      const st = idxStatus >= 0 ? (r[idxStatus] || "").trim() : "有効";
+      if (st === "除外" || st === "OFF" || st === "無効") return;
+      const group = idxGroup >= 0 ? (r[idxGroup] || "カスタム").trim() : "カスタム";
+      const rawCode = idxCode >= 0 ? (r[idxCode] || "").trim() : "";
+      const hex = normalizeHex(rawCode) || "#CCCCCC";
+      hairColor.push({ name, group, hex });
+    });
+    return { hairColor };
+  }
+
+  if (sheetId === "eyeColor") {
+    const eyeColor = [];
+    dataRows.forEach(r => {
+      const name = (r[nameCol] || "").trim();
+      if (!name) return;
+      const st = idxStatus >= 0 ? (r[idxStatus] || "").trim() : "有効";
+      if (st === "除外" || st === "OFF" || st === "無効") return;
+      const group = idxGroup >= 0 ? (r[idxGroup] || "カスタム").trim() : "カスタム";
+      const detail = idxCode >= 0 ? (r[idxCode] || "").trim() : "";
+      const div = idxDiv >= 0 ? (r[idxDiv] || "").trim() : "";
+      const isCross = div.includes("他コンテンツ") || CROSSOVER_EYE_NAMES.has(name);
+      eyeColor.push(parseEyeColorDetail(name, group, detail, isCross));
+    });
+    return { eyeColor };
+  }
+
+  if (sheetId === "mmw") {
+    const mesh = [];
+    const makeup = [];
+    const onepoint = [];
+    dataRows.forEach(r => {
+      const name = (r[nameCol] || "").trim();
+      if (!name) return;
+      const st = idxStatus >= 0 ? (r[idxStatus] || "").trim() : "有効";
+      if (st === "除外" || st === "OFF" || st === "無効") return;
+      const cat = idxCat >= 0 ? (r[idxCat] || "").trim() : "";
+      if (cat.includes("メッシュ")) {
+        if (name !== "なし") mesh.push(name);
+      } else if (cat.includes("ワンポイント")) {
+        onepoint.push(name);
+      } else {
+        makeup.push(name);
+      }
+    });
+    return { mesh, makeup, onepoint };
+  }
+
+  if (sheetId === "opt") {
+    const brand = [];
+    const jewelBrace = [];
+    dataRows.forEach(r => {
+      const name = (r[nameCol] || "").trim();
+      if (!name) return;
+      const st = idxStatus >= 0 ? (r[idxStatus] || "").trim() : "有効";
+      if (st === "除外" || st === "OFF" || st === "無効") return;
+      const cat = idxCat >= 0 ? (r[idxCat] || "").trim() : "";
+      if (cat.includes("ブランド")) {
+        brand.push(name);
+      } else {
+        jewelBrace.push(name);
+      }
+    });
+    return { brand, jewelBrace };
+  }
+
+  return {};
+}
+
+async function fetchOneSheet(def) {
+  const rawUrl = (sheetUrls[def.id] || "").trim();
+  if (!rawUrl) {
+    sheetStatusMap[def.id] = { state: "none", count: 0, msg: "未設定（内蔵データ）" };
+    return null;
+  }
+
+  const candidates = buildCandidateFetchUrls(rawUrl);
+  let lastErr = "読込失敗";
+
+  for (const candidateUrl of candidates) {
+    try {
+      const res = await fetch(candidateUrl, { cache: "no-store" });
+      if (!res.ok) {
+        lastErr = `HTTP ${res.status}`;
+        continue;
+      }
+      const text = await res.text();
+      if (!text || text.trim().startsWith("<!DOCTYPE html") || text.trim().startsWith("<html")) {
+        lastErr = "HTMLページが返されました（CSV形式で公開してください）";
+        continue;
+      }
+      const rows = parseCSV(text);
+      const parsed = parseSheetTable(def.id, rows);
+      let totalCount = 0;
+      Object.values(parsed).forEach(arr => {
+        if (Array.isArray(arr)) totalCount += arr.length;
+      });
+      if (totalCount === 0) {
+        lastErr = "有効なデータ行が見つかりませんでした";
+        continue;
+      }
+      sheetStatusMap[def.id] = { state: "ok", count: totalCount, msg: `連携OK（${totalCount}件）` };
+      return parsed;
+    } catch (e) {
+      lastErr = "通信エラー（公開設定を確認）";
+    }
+  }
+
+  sheetStatusMap[def.id] = { state: "err", count: 0, msg: lastErr };
+  return null;
+}
+
+async function syncAllSheets(silent = false) {
+  const configuredDefs = SHEET_DEFS.filter(d => (sheetUrls[d.id] || "").trim() !== "");
+  const badgeDot = document.getElementById("syncDot");
+  const badgeText = document.getElementById("syncText");
+
+  if (configuredDefs.length === 0) {
+    SHEET_DEFS.forEach(d => {
+      sheetStatusMap[d.id] = { state: "none", count: 0, msg: "未設定（内蔵データ）" };
+    });
+    badgeDot.className = "sync-dot";
+    badgeText.textContent = "内蔵マスターデータ使用中（シート未連携）";
+    updateSheetStatusTagsInModal();
+    return;
+  }
+
+  badgeDot.className = "sync-dot";
+  badgeText.textContent = "スプレッドシートと同期中...";
+
+  let okCount = 0;
+  let errCount = 0;
+  const nextCache = { ...sheetCache };
+
+  for (const def of SHEET_DEFS) {
+    if (!(sheetUrls[def.id] || "").trim()) {
+      sheetStatusMap[def.id] = { state: "none", count: 0, msg: "未設定（内蔵データ）" };
+      def.targets.forEach(t => { delete nextCache[t]; });
+      continue;
+    }
+    const result = await fetchOneSheet(def);
+    if (result) {
+      okCount++;
+      for (const [k, arr] of Object.entries(result)) {
+        if (Array.isArray(arr) && arr.length > 0) {
+          nextCache[k] = arr;
+        }
+      }
+    } else {
+      errCount++;
+    }
+  }
+
+  sheetCache = nextCache;
+  safeStorage.setItem(KEY_SHEET_CACHE, JSON.stringify(sheetCache));
+
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, "0");
+  const mm = String(now.getMinutes()).padStart(2, "0");
+
+  if (errCount === 0 && okCount > 0) {
+    badgeDot.className = "sync-dot active";
+    badgeText.textContent = `スプレッドシート連携中（${okCount}シート同期済 ${hh}:${mm}）`;
+    if (!silent) showToast(`スプレッドシートから最新データを読み込みました！`);
+  } else if (okCount > 0 && errCount > 0) {
+    badgeDot.className = "sync-dot error";
+    badgeText.textContent = `一部エラー（成功${okCount} / 失敗${errCount}）`;
+    if (!silent) showToast(`一部シートの読込に失敗しました（成功${okCount} / 失敗${errCount}）`);
+  } else {
+    badgeDot.className = "sync-dot error";
+    badgeText.textContent = `シート読込エラー（公開URLを確認してください）`;
+    if (!silent) showToast("スプレッドシートの読込に失敗しました。CSV公開設定を確認してください");
+  }
+
+  updateSheetStatusTagsInModal();
+  renderAll(false);
+}
+
+// ==================== 実効データ取得ヘルパー ====================
+
+function isFromSheet(key) {
+  return Array.isArray(sheetCache[key]) && sheetCache[key].length > 0;
+}
+
+function getEffectiveTextList(key) {
+  if (isFromSheet(key)) return sheetCache[key];
+  return customTextLists[key] || DEFAULT_TEXT_LISTS[key] || [];
+}
+
+function getEffectiveHairColors() {
+  if (isFromSheet("hairColor")) return sheetCache.hairColor;
+  return DEFAULT_HAIR_COLORS;
+}
+
+function getEffectiveEyeColors() {
+  const base = isFromSheet("eyeColor") ? sheetCache.eyeColor : DEFAULT_EYE_COLORS;
+  if (filters.includeCrossoverEye) return base;
+  const filtered = base.filter(e => !e.crossover && !CROSSOVER_EYE_NAMES.has(e.name));
+  return filtered.length > 0 ? filtered : base;
+}
+
+function getEffectiveMeshTypes() {
+  const base = getEffectiveTextList("mesh");
+  if (filters.includeNoMesh) {
+    return ["なし", ...base.filter(x => x !== "なし")];
+  }
+  const filtered = base.filter(x => x !== "なし");
+  return filtered.length > 0 ? filtered : ["ほそメッシュ", "グラデ", "インナーカラー"];
+}
+
+function pickRandom(arr) {
+  if (!arr || arr.length === 0) return null;
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+// ==================== ガチャ抽選 ====================
+
+function rollAll(animate = true) {
+  try {
+    // 1. テキスト系（メッシュタイプ以外）
+    ["face", "skin", "bangs", "backHair", "makeup", "onepoint"].forEach(key => {
+      if (state.locks[key]) return;
+      state.results[key] = pickRandom(getEffectiveTextList(key));
+    });
+
+    // 2. ヘアカラー
+    if (!state.locks.hairColor) {
+      state.results.hairColor = pickRandom(getEffectiveHairColors());
+    }
+
+    // 3. メッシュタイプ
+    if (!state.locks.mesh) {
+      const meshCandidates = getEffectiveMeshTypes();
+      state.results.mesh = pickRandom(meshCandidates);
+    } else if (!filters.includeNoMesh && state.results.mesh === "なし") {
+      state.locks.mesh = false;
+      state.results.mesh = pickRandom(getEffectiveMeshTypes());
+    }
+
+    // 4. メッシュカラー（メッシュタイプが「なし」の時はなし扱い）
+    if (state.results.mesh === "なし") {
+      if (!state.locks.meshColor) {
+        state.results.meshColor = null;
+      }
+    } else {
+      if (!state.locks.meshColor || !state.results.meshColor) {
+        state.results.meshColor = pickRandom(getEffectiveHairColors());
+      }
+    }
+
+    // 5. アイカラー
+    if (!state.locks.eyeColor) {
+      state.results.eyeColor = pickRandom(getEffectiveEyeColors());
+    } else if (!filters.includeCrossoverEye && state.results.eyeColor && (state.results.eyeColor.crossover || CROSSOVER_EYE_NAMES.has(state.results.eyeColor.name))) {
+      state.locks.eyeColor = false;
+      state.results.eyeColor = pickRandom(getEffectiveEyeColors());
+    }
+
+    // 6. 選択式2項目（ブランド / アイプリブレス・おねがいジュエル）
+    OPTION_FIELDS.forEach(opt => {
+      const mode = state.optionModes[opt.key];
+      const list = getEffectiveTextList(opt.key);
+      if (mode === "exclude") {
+        state.results[opt.key] = null;
+      } else if (mode === "manual") {
+        if (!state.manualValues[opt.key] || !list.includes(state.manualValues[opt.key])) {
+          state.manualValues[opt.key] = list[0] || "";
+        }
+        state.results[opt.key] = state.manualValues[opt.key];
+      } else {
+        if (!state.locks[opt.key]) {
+          state.results[opt.key] = pickRandom(list);
+        }
+      }
+    });
+
+    renderAll(animate);
+  } catch (err) {
+    console.error("rollAll error:", err);
+    showToast("抽選処理中にエラーが発生しました");
+  }
+}
+
+// ==================== 描画処理 ====================
+
+function formatEyeCodeSummary(ec) {
+  if (!ec) return "";
+  if (ec.odd) {
+    return `右:${ec.rightRim}, ${ec.rightTop} / 左:${ec.leftRim}, ${ec.leftTop}`;
+  }
+  const arr = [`縁:${ec.rim}`, `${ec.bottom ? "上" : "メイン"}:${ec.top}`];
+  if (ec.bottom) arr.push(`下:${ec.bottom}`);
+  if (ec.pupil) arr.push(`瞳孔:${ec.pupil}`);
+  if (ec.sub) arr.push(`サブ:${ec.sub}`);
+  return arr.join(", ");
+}
+
+function createSwatchTag(label, hex) {
+  const span = document.createElement("span");
+  span.className = "swatch-tag";
+  span.title = "タップでカラーコードをコピー";
+  span.onclick = () => copyToClipboard(hex, `${label} (${hex}) をコピーしました`);
+
+  const box = document.createElement("span");
+  box.className = "swatch-box";
+  box.style.backgroundColor = hex;
+
+  const txt = document.createElement("span");
+  txt.textContent = label ? `${label} ${hex}` : hex;
+
+  span.appendChild(box);
+  span.appendChild(txt);
+  return span;
+}
+
+function renderAll(animate = false) {
+  const grid = document.getElementById("mainGrid");
+  if (!grid) return;
+  grid.innerHTML = "";
+
+  MAIN_FIELDS.forEach(f => {
+    const locked = !!state.locks[f.key];
+    const val = state.results[f.key];
+    const isNoMeshColor = f.key === "meshColor" && state.results.mesh === "なし" && !val;
+
+    const card = document.createElement("div");
+    card.className = "card"
+      + (f.wide ? " wide" : "")
+      + (locked ? " locked" : "")
+      + (isNoMeshColor ? " muted-card" : "")
+      + (animate && !locked ? " pop" : "");
+
+    const head = document.createElement("div");
+    head.className = "card-header";
+
+    const labelWrap = document.createElement("div");
+    labelWrap.className = "cat-label-wrap";
+
+    const label = document.createElement("span");
+    label.className = "cat-label";
+    label.textContent = f.label;
+    labelWrap.appendChild(label);
+
+    const checkKey = f.key === "meshColor" ? "hairColor" : f.key;
+    if (isFromSheet(checkKey)) {
+      const pill = document.createElement("span");
+      pill.className = "source-pill";
+      pill.textContent = "📊 シート";
+      labelWrap.appendChild(pill);
+    }
+
+    const lockBtn = document.createElement("button");
+    lockBtn.type = "button";
+    lockBtn.className = "lock-btn";
+    lockBtn.textContent = locked ? "🔒 ロック中" : "🔓 ロック";
+    lockBtn.onclick = () => {
+      state.locks[f.key] = !state.locks[f.key];
+      if (state.locks[f.key] && f.key === "meshColor" && !state.results.meshColor) {
+        state.results.meshColor = pickRandom(getEffectiveHairColors());
+      }
+      renderAll(false);
+    };
+
+    head.appendChild(labelWrap);
+    head.appendChild(lockBtn);
+    card.appendChild(head);
+
+    if ((f.type === "hairColor" || f.type === "meshColor") && val) {
+      const title = document.createElement("div");
+      title.className = "item-value";
+      title.textContent = `${val.name} (${val.hex})`;
+      card.appendChild(title);
+
+      const sub = document.createElement("div");
+      sub.className = "item-sub";
+      sub.textContent = `系統：${val.group}`;
+      card.appendChild(sub);
+
+      const bar = document.createElement("div");
+      bar.className = "palette-bar";
+      bar.style.background = val.hex;
+      card.appendChild(bar);
+
+      const swatches = document.createElement("div");
+      swatches.className = "swatch-list";
+      swatches.appendChild(createSwatchTag("カラー", val.hex));
+      card.appendChild(swatches);
+
+    } else if (f.type === "meshColor" && !val) {
+      const title = document.createElement("div");
+      title.className = "item-value";
+      title.style.color = "#8e829c";
+      title.textContent = "なし（メッシュなし）";
+      card.appendChild(title);
+
+      const sub = document.createElement("div");
+      sub.className = "item-sub";
+      sub.textContent = "メッシュタイプが「なし」以外の時に抽選されます";
+      card.appendChild(sub);
+
+    } else if (f.type === "eyeColor" && val) {
+      const codeStr = formatEyeCodeSummary(val);
+      const title = document.createElement("div");
+      title.className = "item-value";
+      title.textContent = `${val.name} (${codeStr})`;
+      card.appendChild(title);
+
+      const sub = document.createElement("div");
+      sub.className = "item-sub";
+      const tags = [`系統：${val.group}`];
+      if (val.odd) tags.push("オッドアイ配色");
+      if (val.crossover || CROSSOVER_EYE_NAMES.has(val.name)) tags.push("他コンテンツ元");
+      sub.textContent = tags.join(" / ");
+      card.appendChild(sub);
+
+      const bar = document.createElement("div");
+      bar.className = "palette-bar";
+      if (val.odd) {
+        bar.style.background = `linear-gradient(90deg, ${val.rightRim} 0%, ${val.rightTop} 25%, ${val.rightTop} 50%, ${val.leftTop} 50%, ${val.leftTop} 75%, ${val.leftRim} 100%)`;
+      } else {
+        const stops = [val.rim, val.top];
+        if (val.bottom) stops.push(val.bottom);
+        if (val.pupil) stops.push(val.pupil);
+        if (val.sub) stops.push(val.sub);
+        bar.style.background = `linear-gradient(90deg, ${stops.join(", ")})`;
+      }
+      card.appendChild(bar);
+
+      const swatches = document.createElement("div");
+      swatches.className = "swatch-list";
+      if (val.odd) {
+        swatches.appendChild(createSwatchTag("右縁", val.rightRim));
+        swatches.appendChild(createSwatchTag("右メイン", val.rightTop));
+        swatches.appendChild(createSwatchTag("左縁", val.leftRim));
+        swatches.appendChild(createSwatchTag("左メイン", val.leftTop));
+      } else {
+        swatches.appendChild(createSwatchTag("縁", val.rim));
+        swatches.appendChild(createSwatchTag(val.bottom ? "上" : "メイン", val.top));
+        if (val.bottom) swatches.appendChild(createSwatchTag("下", val.bottom));
+        if (val.pupil) swatches.appendChild(createSwatchTag("瞳孔", val.pupil));
+        if (val.sub) swatches.appendChild(createSwatchTag("サブ", val.sub));
+      }
+      card.appendChild(swatches);
+
+    } else {
+      const title = document.createElement("div");
+      title.className = "item-value";
+      title.textContent = val || "（未設定）";
+      card.appendChild(title);
+    }
+
+    grid.appendChild(card);
+  });
+
+  renderOptions();
+  renderSavedRecipes();
+}
+
+function renderOptions() {
+  const container = document.getElementById("optionContainer");
+  if (!container) return;
+  container.innerHTML = "";
+
+  OPTION_FIELDS.forEach(opt => {
+    const mode = state.optionModes[opt.key];
+    const locked = mode === "gacha" && !!state.locks[opt.key];
+    const list = getEffectiveTextList(opt.key);
+
+    const box = document.createElement("div");
+    box.className = "opt-box" + (locked ? " locked" : "");
+
+    const top = document.createElement("div");
+    top.className = "opt-top";
+
+    const nameWrap = document.createElement("div");
+    nameWrap.style.display = "flex";
+    nameWrap.style.alignItems = "center";
+    nameWrap.style.gap = "6px";
+
+    const name = document.createElement("span");
+    name.className = "opt-name";
+    name.textContent = opt.label;
+    nameWrap.appendChild(name);
+
+    if (isFromSheet(opt.key)) {
+      const pill = document.createElement("span");
+      pill.className = "source-pill";
+      pill.textContent = "📊 シート";
+      nameWrap.appendChild(pill);
+    }
+
+    const tabs = document.createElement("div");
+    tabs.className = "mode-tabs";
+
+    [
+      { id: "gacha", text: "🎲 ガチャ" },
+      { id: "manual", text: "🪄 自分で選ぶ" },
+      { id: "exclude", text: "🚫 除外" }
+    ].forEach(t => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "mode-tab" + (mode === t.id ? " active" : "");
+      btn.textContent = t.text;
+      btn.onclick = () => {
+        state.optionModes[opt.key] = t.id;
+        if (t.id === "exclude") {
+          state.results[opt.key] = null;
+        } else if (t.id === "manual") {
+          if (!state.manualValues[opt.key] || !list.includes(state.manualValues[opt.key])) {
+            state.manualValues[opt.key] = list[0] || "";
+          }
+          state.results[opt.key] = state.manualValues[opt.key];
+        } else {
+          state.results[opt.key] = pickRandom(list);
+        }
+        renderOptions();
+      };
+      tabs.appendChild(btn);
+    });
+
+    top.appendChild(nameWrap);
+    top.appendChild(tabs);
+    box.appendChild(top);
+
+    if (mode === "exclude") {
+      const ex = document.createElement("div");
+      ex.className = "opt-excluded";
+      ex.textContent = "この項目はガチャ結果に含めません";
+      box.appendChild(ex);
+    } else if (mode === "manual") {
+      const sel = document.createElement("select");
+      sel.className = "opt-select";
+      list.forEach(item => {
+        const option = document.createElement("option");
+        option.value = item;
+        option.textContent = item;
+        if (item === state.manualValues[opt.key]) option.selected = true;
+        sel.appendChild(option);
+      });
+      sel.onchange = () => {
+        state.manualValues[opt.key] = sel.value;
+        state.results[opt.key] = sel.value;
+      };
+      box.appendChild(sel);
+    } else {
+      const row = document.createElement("div");
+      row.style.display = "flex";
+      row.style.alignItems = "center";
+      row.style.justifyContent = "space-between";
+      row.style.gap = "8px";
+
+      const valDiv = document.createElement("div");
+      valDiv.className = "item-value";
+      valDiv.style.fontSize = "0.94rem";
+      valDiv.textContent = state.results[opt.key] || "（未設定）";
+
+      const lockBtn = document.createElement("button");
+      lockBtn.type = "button";
+      lockBtn.className = "lock-btn";
+      lockBtn.textContent = locked ? "🔒 ロック中" : "🔓 ロック";
+      lockBtn.onclick = () => {
+        state.locks[opt.key] = !state.locks[opt.key];
+        renderOptions();
+      };
+
+      row.appendChild(valDiv);
+      row.appendChild(lockBtn);
+      box.appendChild(row);
+    }
+
+    container.appendChild(box);
+  });
+}
+
+// ==================== テキスト整形・コピー・保存 ====================
+
+function formatRecipeText(res) {
+  const hc = res.hairColor;
+  const mc = res.meshColor;
+  const ec = res.eyeColor;
+
+  const lines = [
+    "✨【アイプリ風 キャラデザレシピ】✨",
+    `・フェイス：${res.face || "-"}`,
+    `・はだ：${res.skin || "-"}`,
+    `・まえがみ：${res.bangs || "-"}`,
+    `・うしろがみ：${res.backHair || "-"}`,
+    `・ヘアカラー：${hc ? `${hc.name} (${hc.hex})` : "-"}`,
+    `・メッシュタイプ：${res.mesh || "-"}`,
+    `・メッシュカラー：${mc ? `${mc.name} (${mc.hex})` : "なし"}`,
+    `・アイカラー：${ec ? `${ec.name} (${formatEyeCodeSummary(ec)})` : "-"}`,
+    `・メイク：${res.makeup || "-"}`,
+    `・ワンポイント：${res.onepoint || "-"}`
+  ];
+
+  if (res.brand) lines.push(`・ブランド：${res.brand}`);
+  if (res.jewelBrace) lines.push(`・アイプリブレス / おねがいジュエル：${res.jewelBrace}`);
+
+  return lines.join("\n");
+}
+
+function copyToClipboard(text, message = "コピーしました！") {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast(message)).catch(() => fallbackCopy(text, message));
+  } else {
+    fallbackCopy(text, message);
+  }
+}
+
+function fallbackCopy(text, message) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand("copy");
+    showToast(message);
+  } catch (e) {
+    showToast("コピーに失敗しました");
+  }
+  document.body.removeChild(ta);
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2300);
+}
+
+function renderSavedRecipes() {
+  const listEl = document.getElementById("savedList");
+  const countEl = document.getElementById("savedCount");
+  if (!listEl || !countEl) return;
+  countEl.textContent = savedRecipes.length;
+  listEl.innerHTML = "";
+
+  if (savedRecipes.length === 0) {
+    const empty = document.createElement("div");
+    empty.style.fontSize = "0.78rem";
+    empty.style.color = "#8c7f99";
+    empty.textContent = "まだ保存されたレシピはありません。「💖 レシピ保存」で残せます。";
+    listEl.appendChild(empty);
+    return;
+  }
+
+  savedRecipes.forEach((rec, idx) => {
+    const item = document.createElement("div");
+    item.className = "saved-item";
+
+    const top = document.createElement("div");
+    top.className = "saved-item-top";
+
+    const title = document.createElement("span");
+    title.className = "saved-title";
+    title.textContent = rec.title;
+
+    const date = document.createElement("span");
+    date.style.fontSize = "0.68rem";
+    date.style.color = "#998ca6";
+    date.textContent = rec.date || "";
+
+    top.appendChild(title);
+    top.appendChild(date);
+    item.appendChild(top);
+
+    const r = rec.data;
+    const sum = document.createElement("div");
+    sum.className = "saved-summary";
+    sum.textContent = `${r.bangs || "-"} × ${r.backHair || "-"} / 髪:${r.hairColor ? r.hairColor.name : "-"} / 瞳:${r.eyeColor ? r.eyeColor.name : "-"}`;
+    item.appendChild(sum);
+
+    const btns = document.createElement("div");
+    btns.className = "saved-btns";
+
+    const btnLoad = document.createElement("button");
+    btnLoad.type = "button";
+    btnLoad.className = "mini-btn";
+    btnLoad.textContent = "呼び出す";
+    btnLoad.onclick = () => {
+      state.results = JSON.parse(JSON.stringify(rec.data));
+      if (rec.data.brand) {
+        state.optionModes.brand = "manual";
+        state.manualValues.brand = rec.data.brand;
+      } else {
+        state.optionModes.brand = "exclude";
+      }
+      if (rec.data.jewelBrace) {
+        state.optionModes.jewelBrace = "manual";
+        state.manualValues.jewelBrace = rec.data.jewelBrace;
+      } else {
+        state.optionModes.jewelBrace = "exclude";
+      }
+      renderAll(true);
+      showToast(`「${rec.title}」を読み込みました`);
+    };
+
+    const btnCopy = document.createElement("button");
+    btnCopy.type = "button";
+    btnCopy.className = "mini-btn";
+    btnCopy.textContent = "コピー";
+    btnCopy.onclick = () => copyToClipboard(formatRecipeText(rec.data), "レシピをコピーしました！");
+
+    const btnDel = document.createElement("button");
+    btnDel.type = "button";
+    btnDel.className = "mini-btn del";
+    btnDel.textContent = "削除";
+    btnDel.onclick = () => {
+      savedRecipes.splice(idx, 1);
+      safeStorage.setItem(KEY_SAVED_RECIPES, JSON.stringify(savedRecipes));
+      renderSavedRecipes();
+      showToast("削除しました");
+    };
+
+    btns.appendChild(btnLoad);
+    btns.appendChild(btnCopy);
+    btns.appendChild(btnDel);
+    item.appendChild(btns);
+    listEl.appendChild(item);
+  });
+}
+
+// ==================== スプレッドシート連携モーダル ====================
+
+function openSheetsModal() {
+  const container = document.getElementById("sheetsFieldsContainer");
+  if (!container) return;
+  container.innerHTML = "";
+
+  SHEET_DEFS.forEach(def => {
+    const field = document.createElement("div");
+    field.className = "sheet-field";
+
+    const top = document.createElement("div");
+    top.className = "sheet-field-top";
+
+    const lbl = document.createElement("label");
+    lbl.textContent = def.label;
+
+    const tag = document.createElement("span");
+    tag.className = "sheet-status-tag";
+    tag.id = `tag_${def.id}`;
+    const st = sheetStatusMap[def.id];
+    if (st) {
+      tag.textContent = st.msg;
+      if (st.state === "ok") tag.classList.add("ok");
+      if (st.state === "err") tag.classList.add("err");
+    } else {
+      tag.textContent = (sheetUrls[def.id] || "").trim() ? "設定済" : "未設定";
+    }
+
+    top.appendChild(lbl);
+    top.appendChild(tag);
+
+    const inp = document.createElement("input");
+    inp.type = "url";
+    inp.className = "sheet-input";
+    inp.dataset.sheetId = def.id;
+    inp.placeholder = def.placeholder;
+    inp.value = sheetUrls[def.id] || "";
+
+    field.appendChild(top);
+    field.appendChild(inp);
+    container.appendChild(field);
+  });
+
+  document.getElementById("sheetsModal").classList.add("open");
+}
+
+function updateSheetStatusTagsInModal() {
+  SHEET_DEFS.forEach(def => {
+    const tag = document.getElementById(`tag_${def.id}`);
+    if (!tag) return;
+    const st = sheetStatusMap[def.id];
+    tag.className = "sheet-status-tag";
+    if (st) {
+      tag.textContent = st.msg;
+      if (st.state === "ok") tag.classList.add("ok");
+      if (st.state === "err") tag.classList.add("err");
+    }
+  });
+}
+
+// ==================== カスタム編集モーダル ====================
+
+const EDITABLE_META = [
+  { key: "face", label: "フェイス" },
+  { key: "skin", label: "はだ" },
+  { key: "bangs", label: "まえがみ" },
+  { key: "backHair", label: "うしろがみ（メイン7キャラ髪型除外済み）" },
+  { key: "mesh", label: "メッシュタイプ（「なし」以外の候補）" },
+  { key: "makeup", label: "メイク" },
+  { key: "onepoint", label: "ワンポイント" },
+  { key: "brand", label: "ブランド" },
+  { key: "jewelBrace", label: "アイプリブレス / おねがいジュエル" }
+];
+
+function openEditModal() {
+  const body = document.getElementById("editModalBody");
+  if (!body) return;
+  body.innerHTML = "";
+
+  EDITABLE_META.forEach(m => {
+    const group = document.createElement("div");
+    group.className = "edit-group";
+
+    const currentList = getEffectiveTextList(m.key);
+    const fromS = isFromSheet(m.key);
+
+    const lbl = document.createElement("label");
+    lbl.textContent = `${m.label}（${currentList.length}件${fromS ? "・📊シート連携中" : ""}）`;
+
+    const ta = document.createElement("textarea");
+    ta.dataset.key = m.key;
+    ta.value = currentList.join("\n");
+    if (fromS) {
+      ta.placeholder = "現在スプレッドシートと連携中です。シート側を編集すると自動更新されます。";
+    }
+
+    group.appendChild(lbl);
+    group.appendChild(ta);
+    body.appendChild(group);
+  });
+
+  document.getElementById("editModal").classList.add("open");
+}
+
+// ==================== イベント登録 ====================
+
+window.rollGacha = function(anim = true) {
+  rollAll(anim);
+};
+
+document.getElementById("btnRoll").onclick = () => rollAll(true);
+
+document.getElementById("btnUnlockAll").onclick = () => {
+  state.locks = {};
+  renderAll(false);
+  showToast("すべてのロックを解除しました");
+};
+
+document.getElementById("btnQuickSync").onclick = () => {
+  const hasAny = SHEET_DEFS.some(d => (sheetUrls[d.id] || "").trim() !== "");
+  if (!hasAny) {
+    openSheetsModal();
+    showToast("連携するスプレッドシートのCSV URLを入力してください");
+    return;
+  }
+  syncAllSheets(false);
+};
+
+document.getElementById("btnOpenSheets").onclick = openSheetsModal;
+document.getElementById("btnCloseSheets").onclick = () => {
+  document.getElementById("sheetsModal").classList.remove("open");
+};
+
+document.getElementById("btnSaveSheets").onclick = async () => {
+  const inputs = document.querySelectorAll("#sheetsFieldsContainer input");
+  const nextUrls = {};
+  inputs.forEach(inp => {
+    const id = inp.dataset.sheetId;
+    const val = (inp.value || "").trim();
+    if (val) nextUrls[id] = val;
+  });
+  sheetUrls = nextUrls;
+  safeStorage.setItem(KEY_SHEET_URLS, JSON.stringify(sheetUrls));
+  await syncAllSheets(false);
+  rollAll(false);
+};
+
+document.getElementById("btnClearSheets").onclick = () => {
+  sheetUrls = {};
+  sheetCache = {};
+  safeStorage.removeItem(KEY_SHEET_URLS);
+  safeStorage.removeItem(KEY_SHEET_CACHE);
+  const inputs = document.querySelectorAll("#sheetsFieldsContainer input");
+  inputs.forEach(inp => { inp.value = ""; });
+  syncAllSheets(true);
+  renderAll(false);
+  showToast("シート連携を解除し、内蔵データに戻しました");
+};
+
+document.getElementById("btnCopyText").onclick = () => {
+  copyToClipboard(formatRecipeText(state.results), "レシピ全文をコピーしました！");
+};
+
+document.getElementById("btnSaveRecipe").onclick = () => {
+  const defaultName = `レシピ #${savedRecipes.length + 1}`;
+  let name = defaultName;
+  try {
+    const input = window.prompt("保存するレシピの名前を入力してください：", defaultName);
+    if (input === null) return;
+    name = input.trim() || defaultName;
+  } catch (e) {
+    name = defaultName;
+  }
+  const now = new Date();
+  const dateStr = `${now.getFullYear()}/${now.getMonth() + 1}/${now.getDate()}`;
+  savedRecipes.unshift({
+    title: name,
+    date: dateStr,
+    data: JSON.parse(JSON.stringify(state.results))
+  });
+  safeStorage.setItem(KEY_SAVED_RECIPES, JSON.stringify(savedRecipes));
+  renderSavedRecipes();
+  showToast("レシピを保存しました！");
+};
+
+document.getElementById("btnOpenEdit").onclick = openEditModal;
+document.getElementById("btnCloseEdit").onclick = () => {
+  document.getElementById("editModal").classList.remove("open");
+};
+
+document.getElementById("btnSaveEdit").onclick = () => {
+  const textareas = document.querySelectorAll("#editModalBody textarea");
+  textareas.forEach(ta => {
+    const key = ta.dataset.key;
+    const lines = ta.value.split("\n").map(s => s.trim()).filter(Boolean);
+    if (lines.length > 0) {
+      customTextLists[key] = lines;
+    }
+  });
+  safeStorage.setItem(KEY_CUSTOM_TEXT, JSON.stringify(customTextLists));
+  document.getElementById("editModal").classList.remove("open");
+  rollAll(false);
+  showToast("パーツリストを更新しました！");
+};
+
+document.getElementById("btnResetDefault").onclick = () => {
+  customTextLists = cloneLists(DEFAULT_TEXT_LISTS);
+  safeStorage.removeItem(KEY_CUSTOM_TEXT);
+  openEditModal();
+  showToast("初期データに戻しました");
+};
+
+// トグル初期化＆イベント
+const chkNoMesh = document.getElementById("chkIncludeNoMesh");
+const chkCrossEye = document.getElementById("chkIncludeCrossoverEye");
+chkNoMesh.checked = filters.includeNoMesh;
+chkCrossEye.checked = filters.includeCrossoverEye;
+
+chkNoMesh.onchange = () => {
+  filters.includeNoMesh = chkNoMesh.checked;
+  safeStorage.setItem(KEY_FILTERS, JSON.stringify(filters));
+  if (!filters.includeNoMesh && state.results.mesh === "なし") {
+    rollAll(true);
+  }
+};
+
+chkCrossEye.onchange = () => {
+  filters.includeCrossoverEye = chkCrossEye.checked;
+  safeStorage.setItem(KEY_FILTERS, JSON.stringify(filters));
+  if (!filters.includeCrossoverEye && state.results.eyeColor && (state.results.eyeColor.crossover || CROSSOVER_EYE_NAMES.has(state.results.eyeColor.name))) {
+    rollAll(true);
+  }
+};
+
+// ==================== 初期起動 ====================
+rollAll(false);
+syncAllSheets(true);
+</script>
+</body>
+</html>
